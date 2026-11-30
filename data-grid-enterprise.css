@@ -1486,6 +1486,15 @@ input.edit-input{
     border-bottom: 1px solid var(--accent-color);
 }
 
+.line-graph-spark{
+    width: calc(100% - 23px);
+    position: relative;
+    box-sizing: border-box;
+    display: inline-block;
+    vertical-align: top;
+    padding: 0 !important;
+}
+
 .aux-opts-cont{
     padding: 0 0 17px 0 !important;
 }
@@ -1629,6 +1638,10 @@ input.edit-input{
     box-shadow:0 0 2px 1px #afafaf;
     -moz-box-shadow:0 0 2px 1px #afafaf;
     -webkit-box-shadow:0 0 2px 1px #afafaf
+}
+
+.lg-plot-spark:last-child::after{
+    margin: -25px 0 0 0 !important;
 }
 
 .lg-plot-opq{
