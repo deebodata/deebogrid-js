@@ -1643,6 +1643,8 @@ deebo.methods = function() {
                                     cell.setAttribute("contenteditable", "true")
                             } else {
                                 cell.innerHTML = useTxt.value
+                                if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                                    cell.style.overflow = "hidden";
                                 if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.display = "inline-block"
                             }
@@ -4785,6 +4787,8 @@ deebo.methods = function() {
                                 cell.setAttribute("contenteditable", "true")
                         } else {
                             cell.innerHTML = useTxt.value
+                            if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                                cell.style.overflow = "hidden";
                             if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                 cell.style.display = "inline-block"
                         }
@@ -8237,7 +8241,7 @@ dataTableService.methods = function() {
                 for(i; i < len; i++){
                     if(i === 0 || i === (len-1) || (i%mod) === 0){
                         const num = numbers[i]
-                        const left = Math.ceil((i/total)*canWid)-(i === 0 ? 0 : halfPlot);
+                        const left = Math.ceil((i/(total-1))*canWid)-(i === 0 ? 0 : halfPlot);
                         const bot = (Math.floor(maxH*(num/max)))-8;
                         plotHtml += ("<div class=\"lg-plot lg-plot-opq lg-plot-spark\" onmousemove=\"deebo.methods.stopMouseEvent\" onmousedown=\"deebo.methods.stopMouseEvent\" onmouseup=\"deebo.methods.stopMouseEvent\" data-number=\""+num+"\" style=\"left:"+left+"px;bottom:"+bot+"px \"></div>")
                     }
@@ -9140,6 +9144,8 @@ groupBy.methods = function() {
                                 cell.textContent = useTxt.value
                             } else {
                                 cell.innerHTML = useTxt.value
+                                if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                                    cell.style.overflow = "hidden";
                                 if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.display = "inline-block"
                             }
