@@ -1630,6 +1630,9 @@ deebo.methods = function() {
                                 cell.classList.add("col-item-freeze")
                             if((filInp && filInp.getAttribute("type") === "number") || filType === "number")
                                 cell.classList.add("data-cell-riiight")
+                            const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
+                            if(colDef && colDef.boldCells)
+                                cell.style.fontWeight = "bold";
                             let useTxt; let sym;
                             if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                                 sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
@@ -3098,6 +3101,9 @@ deebo.methods = function() {
                 cell.style.height = horizScrl ? (cell.parentElement?.getBoundingClientRect().height + "px") : dataTableService.methods.defltRHgt;
                 if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                     cell.style.color = text > 0 ? "#009966" : "#e7000b";
+                const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
+                if(colDef && colDef.boldCells)
+                    cell.style.fontWeight = "bold";
                 if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                     sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                     useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])
@@ -4775,6 +4781,9 @@ deebo.methods = function() {
                         cell.style.width = dataTableService.methods.dataFilSrtTracker[prop]?.colWidth || deebo.methods.useColWid
                         if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                             cell.style.color = text > 0 ? "#009966" : "#e7000b";
+                        const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
+                        if(colDef && colDef.boldCells)
+                            cell.style.fontWeight = "bold";
                         if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                             sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                             useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])
@@ -7607,6 +7616,35 @@ deebo.methods = function() {
                 }
             },
 
+            // drawFilledCanvasLineGraphWithZeroLine: function(ctx, sideA, sideB, xb, yb, color, ucolor, totalHgt, zro, wid) {
+            //     // 2. Draw the Zero Baseline
+            //     ctx.beginPath();
+            //     ctx.moveTo(0, zro);
+            //     ctx.lineTo(wid, zro);
+            //     ctx.strokeStyle = 'rgb(199, 199, 199)';
+            //     ctx.lineWidth = 1;
+            //     ctx.stroke();
+            //     // Define the vertices of the right triangle
+            //     // Assuming the right angle is at (x1, y2)
+            //     let x2 = xb + sideA;
+            //     let y2 = yb + sideB; // Top-right vertex
+
+            //     // Draw the hypotenuse
+            //     ctx.beginPath();
+            //     ctx.moveTo(xb, yb); // Start at one end of the hypotenuse
+            //     ctx.lineTo(x2, y2); // Draw to the other end of the hypotenuse
+            //     ctx.strokeStyle = color; // Make hypotenuse red for distinction
+            //     ctx.lineWidth = 1;
+            //     ctx.stroke();
+
+            //     // Close the path to the bottom of the canvas for filling
+            //     ctx.lineTo(x2, totalHgt); // Down to the bottom at the last x-coordinate
+            //     ctx.lineTo(xb, totalHgt);  // Across to the bottom at the first x-coordinate
+            //     ctx.closePath(); // Connects back to the starting point (50, 100)
+            //     ctx.fillStyle = ucolor || color; // Set the fill color
+            //     ctx.fill(); // Fill the enclosed area
+            // },
+
             matchVdBarToStat: function(e) {
                 try{
                     let elIdCol = ""
@@ -8236,15 +8274,21 @@ dataTableService.methods = function() {
                 const mod = len < 20 ? 1 : (len < 100 ? 2 : 5);
                 const total = len/mod;
                 const max = Math.max(...numbers);
+                const min = Math.min(...numbers);
+                const range = max - min;
                 const maxH = dataTableService.methods.defltRHgtNum-23;
                 const canWid = parseInt(dataTableService.methods.dataFilSrtTracker[prop]?.colWidth.replace(/[ ]?px/g, ""))-23
                 for(i; i < len; i++){
                     if(i === 0 || i === (len-1) || (i%mod) === 0){
                         const num = numbers[i]
                         const left = Math.ceil((i/(total-1))*canWid)-(i === 0 ? 0 : halfPlot);
-                        const bot = (Math.floor(maxH*(num/max)))-8;
-                        plotHtml += ("<div class=\"lg-plot lg-plot-opq lg-plot-spark\" onmousemove=\"deebo.methods.stopMouseEvent\" onmousedown=\"deebo.methods.stopMouseEvent\" onmouseup=\"deebo.methods.stopMouseEvent\" data-number=\""+num+"\" style=\"left:"+left+"px;bottom:"+bot+"px \"></div>")
+                        const bot = num === min ? 0 : ((Math.floor(maxH*((num-min)/range)))-halfPlot);
+                        plotHtml += ("<div class=\"lg-plot lg-plot-opq lg-plot-spark\" onmousemove=\"deebo.methods.stopMouseEvent\" onmousedown=\"deebo.methods.stopMouseEvent\" onmouseup=\"deebo.methods.stopMouseEvent\" data-number=\""+num+"\" style=\"left:"+left+"px;bottom:"+bot+"px;\"></div>")
                     }
+                }
+                if(numbers.some( function(n) { return n < 0 })){
+                    const bot = (Math.floor(maxH*((0-min)/range)))-halfPlot;
+                    plotHtml += "<div class=\"spark-zero\" style=\"bottom:"+bot+"px\"></div>";
                 }
                 return dataTableService.methods.getSparkContain(maxH, canWid) + plotHtml + "</div>";
             },
@@ -8272,30 +8316,31 @@ dataTableService.methods = function() {
                     const el = els[i]
                     const col = deebo.methods.replaceUniSep(deebo.methods.getColFrmClsList(el.parentElement, "data-cell-"));
                     const splT = dataTableService.methods.initColumnDef.find( function(c) { return c.column === col })
-                    const sType = splT?.sparkLineType === "area" ? true : false;
+                    const colorArea = splT?.sparkLineType === "area" ? true : false;
                     let lgColor = splT?.sparkLineColor || "green";
                     let lgUndColor = null
-                    if(sType)                        
+                    if(colorArea)                        
                         lgUndColor = splT?.sparkLineColor ? dataTableService.methods.setSparkUnderColor(splT.sparkLineColor) : "rgba(0, 255, 0, 0.2)";
                     const plots = el.children
                     const clen = plots.length
                     const base = el.getBoundingClientRect();
-                    const totalHgt = base.height
+                    const zero = plots[(clen-1)]?.classList.contains("spark-zero") ? plots[(clen-1)] : null;
+                    let totalHgt = base.height
                     for(o; o < clen; o++){
                         const plt = plots[o]
-                        if(plt.nodeName === "CANVAS")
+                        if(plt.nodeName === "CANVAS" || plt.classList.contains("spark-zero"))
                             continue
                         nums.push(parseInt(plt.getAttribute("data-number") || '0'))
                     }
                     const numLen = nums.length;
                     if(!splT?.sparkLineColor && nums[0] > nums[(numLen-1)]){//went down
                         lgColor = "red";
-                        if(sType)
+                        if(colorArea)
                             lgUndColor = "rgba(255, 0, 0, 0.2)";
                     }
                     if(!splT?.sparkLineColor && nums[0] === nums[(numLen-1)]){
                         lgColor = "gray";
-                        if(sType)
+                        if(colorArea)
                             lgUndColor = "rgba(128, 128, 128, 0.2)";
                     }
                     o = 0;
@@ -8308,8 +8353,12 @@ dataTableService.methods = function() {
                                 ctx.clearRect(0, 0, base.width, totalHgt)
                             continue
                         }
+
+                        if(plt && plt.classList.contains("spark-zero"))
+                            continue
                         
                         if(ctx && plt && pltBef && plt.classList.contains("lg-plot") && pltBef.classList.contains("lg-plot")){//2nd dot
+                            let zro = null
                             const p = plt.getBoundingClientRect()
                             const pB = pltBef.getBoundingClientRect()
                             // const pLeft = parseInt(plt.style.left?.replace(/[ ]?(px\%)/g, ""))
@@ -8317,9 +8366,17 @@ dataTableService.methods = function() {
                             const dx = p.left - pB.left;
                             const dy = p.bottom-pB.bottom
                             const pbBot = parseInt(pltBef.style.bottom?.replace(/[ ]?(px\%)/g, ""))
-                            deebo.methods.drawCanvasLineGraph(ctx, dx, dy, pBLeft, (totalHgt-pbBot), lgColor, lgUndColor, totalHgt, sType)
+                            if(zero && colorArea){
+                                deebo.methods.drawCanvasLineGraph(ctx, dx, dy, pBLeft, (totalHgt-pbBot), lgColor, lgUndColor, totalHgt)
+                                // zro = parseInt(zero.style.bottom?.replace(/[ ]?(px\%)/g, ""));
+                                // deebo.methods.drawFilledCanvasLineGraphWithZeroLine(ctx, dx, dy, pBLeft, (totalHgt-pbBot), lgColor, lgUndColor, totalHgt, zro, base.width)
+                            } else {
+                                deebo.methods.drawCanvasLineGraph(ctx, dx, dy, pBLeft, (totalHgt-pbBot), lgColor, lgUndColor, totalHgt, colorArea)
+                            }
                         }
                     }
+                    // if(zero && colorArea)
+                    //     zero.parentElement.removeChild(zero)
                 }
             },
 
@@ -9133,6 +9190,9 @@ groupBy.methods = function() {
                                 cell.classList.add("data-cell-riiight")
                             if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                                 cell.style.color = text > 0 ? "#009966" : "#e7000b";
+                            const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
+                            if(colDef && colDef.boldCells)
+                                cell.style.fontWeight = "bold";
                             let useTxt; let sym;
                             if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                                 sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
@@ -9523,6 +9583,9 @@ groupBy.methods = function() {
                 cell.style.height = horizScrl ? (cell.parentElement?.getBoundingClientRect().height + "px") : dataTableService.methods.defltRHgt;
                 if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                     cell.style.color = text > 0 ? "#009966" : "#e7000b";
+                const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
+                if(colDef && colDef.boldCells)
+                    cell.style.fontWeight = "bold";
                 if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                     sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                     useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])
