@@ -1631,8 +1631,20 @@ deebo.methods = function() {
                             if((filInp && filInp.getAttribute("type") === "number") || filType === "number")
                                 cell.classList.add("data-cell-riiight")
                             const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
-                            if(colDef && colDef.boldCells)
-                                cell.style.fontWeight = "bold";
+                            if(colDef){
+                                if(colDef.boldCells)
+                                    cell.style.fontWeight = "bold";
+                                if(colDef.alignCells){
+                                    if(colDef.alignCells === "center"){
+                                        cell.classList.remove("data-cell-riiight")
+                                        cell.classList.add("data-cell-ceeenter");
+                                    }
+                                    if(colDef.alignCells === "right")
+                                        cell.classList.add("data-cell-riiight")
+                                    if(colDef.alignCells === "left")
+                                        cell.classList.remove("data-cell-riiight");
+                                }
+                            }
                             let useTxt; let sym;
                             if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                                 sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
@@ -3102,8 +3114,20 @@ deebo.methods = function() {
                 if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                     cell.style.color = text > 0 ? "#009966" : "#e7000b";
                 const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
-                if(colDef && colDef.boldCells)
-                    cell.style.fontWeight = "bold";
+                if(colDef){
+                    if(colDef.boldCells)
+                        cell.style.fontWeight = "bold";
+                    if(colDef.alignCells){
+                        if(colDef.alignCells === "center"){
+                            cell.classList.remove("data-cell-riiight")
+                            cell.classList.add("data-cell-ceeenter");
+                        }
+                        if(colDef.alignCells === "right")
+                            cell.classList.add("data-cell-riiight")
+                        if(colDef.alignCells === "left")
+                            cell.classList.remove("data-cell-riiight");
+                    }
+                }
                 if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                     sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                     useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])
@@ -4782,8 +4806,20 @@ deebo.methods = function() {
                         if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                             cell.style.color = text > 0 ? "#009966" : "#e7000b";
                         const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
-                        if(colDef && colDef.boldCells)
-                            cell.style.fontWeight = "bold";
+                        if(colDef){
+                            if(colDef.boldCells)
+                                cell.style.fontWeight = "bold";
+                            if(colDef.alignCells){
+                                if(colDef.alignCells === "center"){
+                                    cell.classList.remove("data-cell-riiight")
+                                    cell.classList.add("data-cell-ceeenter");
+                                }
+                                if(colDef.alignCells === "right")
+                                    cell.classList.add("data-cell-riiight")
+                                if(colDef.alignCells === "left")
+                                    cell.classList.remove("data-cell-riiight");
+                            }
+                        }
                         if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                             sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                             useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])
@@ -5186,7 +5222,8 @@ deebo.methods = function() {
                     const btn = document.createElement("button")
                     btn.type = "button"
                     btn.className = "btn-maximize-col"
-                    btn.textContent = deebo.methods.replaceUniSep(col)
+                    const txt = dataTableService.methods.initColumnDef.find( function(c) { return c.column === col })?.displayName;
+                    btn.textContent = txt || deebo.methods.replaceUniSep(col)
                     btn.id = "btnMax" + col
                     btn.onclick = deebo.methods.minimizeColumn
                     hC[0].appendChild(btn)
@@ -9191,8 +9228,20 @@ groupBy.methods = function() {
                             if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                                 cell.style.color = text > 0 ? "#009966" : "#e7000b";
                             const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
-                            if(colDef && colDef.boldCells)
-                                cell.style.fontWeight = "bold";
+                            if(colDef){
+                                if(colDef.boldCells)
+                                    cell.style.fontWeight = "bold";
+                                if(colDef.alignCells){
+                                    if(colDef.alignCells === "center"){
+                                        cell.classList.remove("data-cell-riiight")
+                                        cell.classList.add("data-cell-ceeenter");
+                                    }
+                                    if(colDef.alignCells === "right")
+                                        cell.classList.add("data-cell-riiight")
+                                    if(colDef.alignCells === "left")
+                                        cell.classList.remove("data-cell-riiight");
+                                }
+                            }
                             let useTxt; let sym;
                             if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                                 sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
@@ -9584,8 +9633,20 @@ groupBy.methods = function() {
                 if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
                     cell.style.color = text > 0 ? "#009966" : "#e7000b";
                 const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === prop })
-                if(colDef && colDef.boldCells)
-                    cell.style.fontWeight = "bold";
+                if(colDef){
+                    if(colDef.boldCells)
+                        cell.style.fontWeight = "bold";
+                    if(colDef.alignCells){
+                        if(colDef.alignCells === "center"){
+                            cell.classList.remove("data-cell-riiight")
+                            cell.classList.add("data-cell-ceeenter");
+                        }
+                        if(colDef.alignCells === "right")
+                            cell.classList.add("data-cell-riiight")
+                        if(colDef.alignCells === "left")
+                            cell.classList.remove("data-cell-riiight");
+                    }
+                }
                 if(dataTableService.methods.dataFilSrtTracker && dataTableService.methods.dataFilSrtTracker[prop]){
                     sym = dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"]
                     useTxt = deebo.methods.figureCellText(prop, text, notNum, dataTableService.methods.dataFilSrtTracker[prop]["colCellSymbol"])

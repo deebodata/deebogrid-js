@@ -9,8 +9,9 @@
     <script>
         deebo.methods.setDfltRowHgt("80px")
         deebo.methods.setFooterHidden(true)
+        deebo.methods.setThemeColors("rgb(255, 255, 255)", "#0047AB")
         deebo.methods.setColumnSymbols([{column: "salary", symbol: "$"}])
-        var data = [ { id: 1, name: "Dave", salary: 200000, title: "CEO", performance: [8, 5, 6, 3, 10] }, { id: 2, name: "Amy", salary: 164000, title: "CIO", performance: [5, 9, 6, 3, 5] }, 
+        var data = [ { id: 1, name: "Dave", salary: 200000, title: "CEO", performance: [6, 5, 10, 3, 10] }, { id: 2, name: "Amy", salary: 164000, title: "CIO", performance: [5, 9, 6, 3, 5] }, 
                 { id: 3, name: "Ted", salary: 60000, title: "Engineer", performance: [8, 5, 6, 3, 10] }, { id: 4, name: "Sarah", salary: 95000, title: "Engineer", performance: [8, 5, 6, 3, 5] }, 
                 { id: 5, name: "Adam", salary: 128000, title: "Manager", performance: [18, 5, 6, 3, 5] }, { id: 6, name: "Krishna", salary: 105000, title: "Architect", performance: [8, 6, 6, 6, 5] }, 
                 { id: 7, name: "Terry", salary: 68000, title: "Engineer", performance: [1, 5, 6, 3, 12] }, { id: 8, name: "Sarah", salary: 95000, title: "Engineer", performance: [8, 5, 6, 3, 5] }, 
@@ -32,7 +33,7 @@
             }
         }
         addData()
-        deebo.methods.setColumnDef([{column: "id", width: 200}, {column: "name", width: 200}, {column: "salary", width: 200}, {column: "performance", sparkLineType: "area", width: 550 /*sparkLineColor: "#00a8f3"*/ }, {column: "title", width: 250},])
+        deebo.methods.setColumnDef([{column: "id", width: 150}, {column: "name", width: 200, boldCells: true, alignCells: "center"}, {column: "salary", width: 200}, {column: "performance", sparkLineType: "area", width: 500 /*sparkLineColor: "#00a8f3"*/ }, {column: "title", width: 250, alignCells: "center"},])
         deebo.methods.setLocalDataSet(data)
         deebo.methods.setForcedGroups(["title"])
 //         deebo.methods.setColumnDef([
@@ -46,6 +47,6 @@
 //         deebo.methods.setInitMethod("GET")//sets http method
 //         deebo.methods.setInitResProp("result")//sets property in response with the array, pass an empty string if your entire response is the array
 //         deebo.methods.setInitApiUrl("https://d2ffvluimla00s.cloudfront.net/stim_imgs_comm.json")//api url
-        deebo.methods.initDeeboData("LKEY", true)//leave 2nd arg undefined so deebodata loads from your api
+        deebo.methods.initDeeboData("L KEY", true)//leave 2nd arg undefined so deebodata loads from your api
     </script>
 </body>
