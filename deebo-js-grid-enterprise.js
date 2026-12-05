@@ -114,7 +114,11 @@ deebo.methods = function() {
             },
 
             setFooterHidden: function(hide) {
-                deebo.methods.hideFooter = hide;
+                if(typeof hide === "undefined"){
+                    deebo.methods.hideFooter = true; 
+                } else {
+                    deebo.methods.hideFooter = hide;
+                }
             },
 
             setForcedGroups: function(columns) {
