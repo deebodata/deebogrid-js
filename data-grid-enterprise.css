@@ -1495,6 +1495,22 @@ input.edit-input{
     padding: 0 !important;
 }
 
+.spark-zero{
+    left: 0;
+    right: 0;
+    height: 1px;
+    position: absolute;
+    background: var(--grid-color);
+}
+
+.spark-zero::before{
+    top: -5px;
+    left: -5px;
+    content: '0';
+    position: absolute;
+    font-size: x-small;
+}
+
 .aux-opts-cont{
     padding: 0 0 17px 0 !important;
 }
@@ -1640,8 +1656,8 @@ input.edit-input{
     -webkit-box-shadow:0 0 2px 1px #afafaf
 }
 
-.lg-plot-spark:last-child::after{
-    margin: -25px 0 0 0 !important;
+.lg-plot-spark:last-of-type::after{
+    margin: 0 0 0 -40px !important;
 }
 
 .lg-plot-opq{
