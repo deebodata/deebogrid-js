@@ -383,7 +383,10 @@ deebo.methods = function() {
             processGrouping: function(group) {
                 if(!group){
                     window.removeEventListener("mouseup", groupBy.methods.handleScrlBarDrag)
-                    return deebo.methods.resetCurrentData()
+                    deebo.methods.clearGroupBySels()
+                    deebo.methods.currGroupValues = []
+                    dataTableService.methods.currGroup = ""
+                    return deebo.methods.renderCurrData(false, null, dataTableService.methods.defltRHgtNum)
                 }
                 const tbody = document.getElementById("dataTableBody")
                 tbody.innerHTML = ""
@@ -1780,14 +1783,20 @@ deebo.methods = function() {
                 }                
             },
 
+            tblScrlListenersAdded: false,
+
             setTblScrollListeners: function(add) {
+                if((add && deebo.methods.tblScrlListenersAdded) || (!add && !deebo.methods.tblScrlListenersAdded))
+                    return;
                 const tbody = document.getElementById("dataTableBody")
                 if(add){
                     tbody.addEventListener("scroll", deebo.methods.handleScroll);
                     tbody.addEventListener("scrollend", deebo.methods.handleScrollEnd);
+                    deebo.methods.tblScrlListenersAdded = true
                 } else {
                     tbody.removeEventListener("scroll", deebo.methods.handleScroll);
                     tbody.removeEventListener("scrollend", deebo.methods.handleScrollEnd);
+                    deebo.methods.tblScrlListenersAdded = false
                 }
             },
 
@@ -3395,6 +3404,8 @@ deebo.methods = function() {
                 deebo.methods.finishApplyingDomRows(force)
             },
 
+            gapStop: 0,
+
             execVertScrollDown: function(cols, colLen, currTop, force) {
                 let elrows = document.getElementsByClassName("data-table-row")
                 const maxRows = elrows.length
@@ -3402,6 +3413,14 @@ deebo.methods = function() {
                 if(gap < 0)
                     gap = 0;
                 deebo.methods.fixRowContainer(gap)
+                if((currTop-deebo.methods.verticalRest)%dataTableService.methods.defltRHgtNum === 0)//still not sure what the problem is here
+                    deebo.methods.gapStop += 1;
+                if(deebo.methods.gapStop >= 3){
+                    deebo.methods.setTblScrollListeners(false)
+                    deebo.methods.gapStop = 0;
+                    setTimeout( function() { deebo.methods.setTblScrollListeners(true); document.getElementById("dataTableBody").scrollBy(0,(currTop === 0 ? 1 : -1)) })
+                    return deebo.methods.handleScrollEnd();
+                }
                 setTimeout( function() {
                     let h = 0
                     let rows = []
@@ -3462,7 +3481,11 @@ deebo.methods = function() {
                 let elrows = document.getElementsByClassName("data-table-row")
                 const maxRows = elrows.length
                 let gap = (elrows[0]?.getBoundingClientRect().top || dataTableService.methods.tblTop) - dataTableService.methods.tblTop
+                if(deebo.methods.belowHgt === 0 && deebo.methods.aboveHgt < 10000){//gets rid of scroll jank on smaller data sets
+                    deebo.methods.fixRowContainer(0)
+                } else {
                 deebo.methods.fixRowContainer(-gap)
+                }
                 setTimeout( function() {
                     let h = 0
                     let rows = []
@@ -3533,7 +3556,8 @@ deebo.methods = function() {
                 const head = document.getElementById("dataTableHeaders")
                 const diff = (abv?.getBoundingClientRect().bottom || 0) - (head?.getBoundingClientRect().bottom || 0);
                 if(diff > 0){
-                    deebo.methods.aboveHgt -= diff;
+                    const mod = diff%dataTableService.methods.defltRHgtNum
+                    deebo.methods.aboveHgt -= (diff-mod);
                     abv.style.height = Math.max(0, deebo.methods.aboveHgt) + "px";
                     deebo.methods.setRowSelChecksPlacement()
                     deebo.methods.setLastRowIndex()
@@ -6056,6 +6080,10 @@ deebo.methods = function() {
                         const lastRow = rows[(rows.length)-1]
                         // if(!lastRow.children.length)
                         //     return el.removeChild(lastRow)
+                        if(lastRow){
+                            lastRow.style.borderBottom = "none"
+                            lastRow.style.marginBottom = "50px"
+                        }
                         if(lastRow && addLen !== insightCols){
                             for(n; n < addLen; n++){
                                 const div = document.createElement("div")
@@ -6424,17 +6452,19 @@ deebo.methods = function() {
                             name.textContent = deebo.methods.titleCase(stat) + " " + deebo.methods.titleCase(numCol) + " by " + deebo.methods.titleCase(strCol);
                             const bgData = data.filter( function(d) { return d[numCol] === 0 || !!d[numCol] }).
                             map( function(d) { return ({strColumn: (d[strCol] || "N/A"), numColumn: d[numCol]})} );
-                            setTimeout( function() { deebo.methods.buildBarGraphWithTwoCols(strCol, numCol, bgData, inner, id, stat) })
+                            setTimeout( function() { deebo.methods.buildBarGraphWithTwoCols(strCol, numCol, bgData, inner, id, stat); div.scrollIntoView() })
                         } else {
                             const elCol =col.replace(/ /g, deebo.methods.uniSep)
                             name.textContent = deebo.methods.titleCase(stat) + " " + deebo.methods.titleCase(numCol) + " by " + deebo.methods.titleCase(dtCol);
                             const mappedData = data.filter( function(d) {return d[numCol] === 0 || !!d[numCol]}).
                             map( function(d) {return ({strColumn: (d[strCol] || "N/A"), numColumn: d[numCol], dtColumn: d[dtCol]})})
                             deebo.methods.buildLg(id, mappedData, col, numCol, selOrFil, elCol, deebo.methods.currentUniqueDates[dtCol], stat, dval, tVal)
+                            setTimeout( function() { div.scrollIntoView()  })
                         }
                     } else {
                         name.textContent = deebo.methods.titleCase(col)
                         deebo.methods.buildLineGraphs([col], deebo.methods.numCols, data, selOrFil, stat, tVal, chosenBtn)
+                        setTimeout( function() { div.scrollIntoView()  })
                     }
                 }
             },
@@ -9159,6 +9189,8 @@ groupBy.methods = function() {
                     tblTop: 0,
                     tblBot: 0,
                     scrollDir: "down",
+                    gapStop: 0,
+                    tblScrlListenersAdded: false
                 }
                 if(deebo.methods.rowNumbers){
                     rel = document.createElement("div")
@@ -9174,14 +9206,30 @@ groupBy.methods = function() {
                 blw.id = "belowArea" + groupValueEl;
                 rc.id = deebo.methods.rowContId + groupValueEl;
                 grid.style.height = groupBy.methods.openGbGrids[realVal].panelHeight + "px";
-                grid.addEventListener("scroll", groupBy.methods.handleScroll)
-                grid.addEventListener("scrollend", groupBy.methods.handleScrollEnd)
+                // grid.addEventListener("scroll", groupBy.methods.handleScroll)
+                // grid.addEventListener("scrollend", groupBy.methods.handleScrollEnd)
+                groupBy.methods.setGBTblScrollListeners(realVal, grid, true)
                 grid.appendChild(abv);
                 grid.appendChild(rc);
                 grid.appendChild(blw);
                 (rel || inAft).insertAdjacentElement("afterend", grid);
                 setTimeout( function() {groupBy.methods.execGbInit(realVal, blw)})
            },
+
+           setGBTblScrollListeners: function(realVal, tbody, add) {
+                const config = groupBy.methods.openGbGrids[realVal];
+                if((add && config.tblScrlListenersAdded) || (!add && !config.tblScrlListenersAdded))
+                    return;
+                if(add){
+                    tbody.addEventListener("scroll", groupBy.methods.handleScroll);
+                    tbody.addEventListener("scrollend", groupBy.methods.handleScrollEnd);
+                    groupBy.methods.openGbGrids[realVal].tblScrlListenersAdded = true
+                } else {
+                    tbody.removeEventListener("scroll", groupBy.methods.handleScroll);
+                    tbody.removeEventListener("scrollend", groupBy.methods.handleScrollEnd);
+                    groupBy.methods.openGbGrids[realVal].tblScrlListenersAdded = false
+                }
+            },
            
            checkMemHasGbVal: function(groupValue) {
                 let hasIt = false
@@ -9486,10 +9534,12 @@ groupBy.methods = function() {
                 deebo.methods.mouseIsDown = false;
                 if(e && e.target){
                     const groupValue = deebo.methods.replaceUniSep(e.target.id?.replace(/panelDataGrid/g, ""))
-                    if(groupValue && groupBy.methods.openGbGrids[groupValue] && !groupBy.methods.openGbGrids[groupValue].finishScrollTO){
-                        setTimeout(function() {groupBy.methods.completeScroll(groupValue)})
-                    } else {
-                        deebo.methods.setTblScrollListeners(true)
+                    if(groupValue && groupBy.methods.openGbGrids[groupValue]){
+                        if(!groupBy.methods.openGbGrids[groupValue].finishScrollTO){
+                            setTimeout(function() {groupBy.methods.completeScroll(groupValue)})
+                        } else {
+                            groupBy.methods.setGBTblScrollListeners(groupValue, e.target, true)
+                        }
                     }
                 }
             },
@@ -9585,7 +9635,8 @@ groupBy.methods = function() {
                 const diff = (abv?.getBoundingClientRect().bottom || 0) - (head?.getBoundingClientRect().bottom || 0);
                 if(diff > 0){
                     const gv = groupBy.methods.openGbGrids[gValue]
-                    gv.aboveHgt -= diff;
+                    const mod = diff%dataTableService.methods.defltRHgtNum
+                    gv.aboveHgt -= (diff-mod);
                     abv.style.height = Math.max(0, gv.aboveHgt) + "px";
                     if(deebo.methods.rowNumbers)
                         groupBy.methods.setRowNumPlacement(gValue)
@@ -9843,6 +9894,17 @@ groupBy.methods = function() {
                 if(gap < 0)
                     gap = 0;
                 groupBy.methods.fixRowContainer(groupValue, gap)
+                if((currTop-gv.verticalRest)%dataTableService.methods.defltRHgtNum === 0)//still not sure what the problem is here
+                    gv.gapStop += 1;
+                if(gv.gapStop >= 3){
+                    const pBody = document.getElementById("panelDataGrid" + groupValue.replace(/ /g, deebo.methods.uniSep))
+                    if(pBody){
+                        groupBy.methods.setGBTblScrollListeners(groupValue, pBody, false)
+                        groupBy.methods.openGbGrids[groupValue].gapStop = 0;
+                        setTimeout( function() { groupBy.methods.setGBTblScrollListeners(groupValue, pBody, true); pBody.scrollBy(0,(currTop === 0 ? 1 : -1)) })
+                        return groupBy.methods.handleScrollEnd({target: pBody});
+                    }
+                }
                 setTimeout( function() {
                     let h = 0
                     let rows = []
@@ -9908,7 +9970,11 @@ groupBy.methods = function() {
                 let elrows = document.getElementsByClassName("rows-for-" + elVal);
                 const maxRows = elrows.length
                 let gap = elrows[0].getBoundingClientRect().top - gv.tblTop
+                if(gv.belowHgt === 0 && gv.aboveHgt < 10000){//gets rid of scroll jank on smaller data sets
+                    groupBy.methods.fixRowContainer(groupValue, 0)
+                } else {
                 groupBy.methods.fixRowContainer(groupValue, -gap)
+                }
                 setTimeout( function() {
                     let h = 0
                     let rows = []
