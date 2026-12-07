@@ -3417,7 +3417,7 @@ deebo.methods = function() {
                 deebo.methods.fixRowContainer(gap)
                 if((currTop-deebo.methods.verticalRest)%dataTableService.methods.defltRHgtNum === 0)//still not sure what the problem is here
                     deebo.methods.gapStop += 1;
-                if(deebo.methods.gapStop >= 3){
+                if(deebo.methods.gapStop >= 2){
                     deebo.methods.setTblScrollListeners(false)
                     deebo.methods.gapStop = 0;
                     try{
@@ -9904,7 +9904,7 @@ groupBy.methods = function() {
                 groupBy.methods.fixRowContainer(groupValue, gap)
                 if((currTop-gv.verticalRest)%dataTableService.methods.defltRHgtNum === 0)//still not sure what the problem is here
                     gv.gapStop += 1;
-                if(gv.gapStop >= 3){
+                if(gv.gapStop >= 2){
                     const pBody = document.getElementById("panelDataGrid" + elVal)
                     if(pBody){
                         groupBy.methods.setGBTblScrollListeners(groupValue, pBody, false)
