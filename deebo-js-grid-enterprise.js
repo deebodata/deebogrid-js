@@ -3405,6 +3405,8 @@ deebo.methods = function() {
             },
 
             gapStop: 0,
+            vertScrollTO: null,
+            vertScrollListRestartTO: null,
 
             execVertScrollDown: function(cols, colLen, currTop, force) {
                 let elrows = document.getElementsByClassName("data-table-row")
@@ -3418,10 +3420,14 @@ deebo.methods = function() {
                 if(deebo.methods.gapStop >= 3){
                     deebo.methods.setTblScrollListeners(false)
                     deebo.methods.gapStop = 0;
-                    setTimeout( function() { deebo.methods.setTblScrollListeners(true); document.getElementById("dataTableBody").scrollBy(0,(currTop === 0 ? 1 : -1)) })
+                    try{
+                        clearTimeout(deebo.methods.vertScrollTO);
+                        clearTimeout(deebo.methods.vertScrollListRestartTO)
+                    }catch(e){}
+                    deebo.methods.vertScrollListRestartTO = setTimeout( function() { deebo.methods.setTblScrollListeners(true); document.getElementById("dataTableBody").scrollBy(0,(currTop === 0 ? 1 : -1)) })
                     return deebo.methods.handleScrollEnd();
                 }
-                setTimeout( function() {
+                deebo.methods.vertScrollTO = setTimeout( function() {
                     let h = 0
                     let rows = []
                     let canAdd = 0
@@ -9190,6 +9196,8 @@ groupBy.methods = function() {
                     tblBot: 0,
                     scrollDir: "down",
                     gapStop: 0,
+                    vertScrollTO: null,
+                    vertScrollListRestartTO: null,
                     tblScrlListenersAdded: false
                 }
                 if(deebo.methods.rowNumbers){
@@ -9897,15 +9905,19 @@ groupBy.methods = function() {
                 if((currTop-gv.verticalRest)%dataTableService.methods.defltRHgtNum === 0)//still not sure what the problem is here
                     gv.gapStop += 1;
                 if(gv.gapStop >= 3){
-                    const pBody = document.getElementById("panelDataGrid" + groupValue.replace(/ /g, deebo.methods.uniSep))
+                    const pBody = document.getElementById("panelDataGrid" + elVal)
                     if(pBody){
                         groupBy.methods.setGBTblScrollListeners(groupValue, pBody, false)
                         groupBy.methods.openGbGrids[groupValue].gapStop = 0;
-                        setTimeout( function() { groupBy.methods.setGBTblScrollListeners(groupValue, pBody, true); pBody.scrollBy(0,(currTop === 0 ? 1 : -1)) })
+                        try{
+                            clearTimeout(gv.vertScrollTO);
+                            clearTimeout(gv.vertScrollListRestartTO)
+                        }catch(e){}
+                        gv.vertScrollListRestartTO = setTimeout( function() { groupBy.methods.setGBTblScrollListeners(groupValue, pBody, true); pBody.scrollBy(0,(currTop === 0 ? 1 : -1)) })
                         return groupBy.methods.handleScrollEnd({target: pBody});
                     }
                 }
-                setTimeout( function() {
+                gv.vertScrollTO = setTimeout( function() {
                     let h = 0
                     let rows = []
                     let canAdd = 0
