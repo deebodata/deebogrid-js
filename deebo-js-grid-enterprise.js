@@ -29,6 +29,7 @@ deebo.methods = function() {
             horizRest: 0,
             aboveHgt: 0,
             belowHgt: 0,
+            sumAboveBelowHgts: 0,
             useRowWid: "",
             rowNumbers: true,
             lastElRowIndex: 0,
@@ -1769,6 +1770,7 @@ deebo.methods = function() {
                                 dataTableService.methods.currMapping[z] = z
                             }
                             deebo.methods.belowHgt = total*defNum
+                            deebo.methods.sumAboveBelowHgts = (total*defNum);
                             blw.style.height = deebo.methods.belowHgt + "px"
                         }
                         dataTableService.methods.setTableBounds()
@@ -3040,6 +3042,10 @@ deebo.methods = function() {
                 /*vert scroll*/
             },
 
+            abvBelowHgtsOk: function() {
+                return (deebo.methods.aboveHgt+deebo.methods.belowHgt) === deebo.methods.sumAboveBelowHgts;
+            },
+
             handleScrollEnd: function() {
                 if(deebo.methods.currGroupValues.length){
                     return setTimeout( function() { 
@@ -3051,6 +3057,10 @@ deebo.methods = function() {
                     return;
                 deebo.methods.fixRowContainer(0)
                 deebo.methods.isScrolling = false;
+                if(!deebo.methods.abvBelowHgtsOk()){
+                    const dtb = document.getElementById("dataTableBody");
+                    return deebo.methods.renderCurrData(false, null, dtb.scrollTop, dtb.scrollLeft)
+                }
                 setTimeout( function() { 
                     deebo.methods.autoScrollOnEdit = false
                     deebo.methods.setColsOnVisScreen()
@@ -4734,6 +4744,7 @@ deebo.methods = function() {
                 tbody.appendChild(blw);
                 deebo.methods.aboveHgt = 0
                 deebo.methods.belowHgt = 0
+                deebo.methods.sumAboveBelowHgts = 0
             },
 
             renderCurrData: function(reset, field, top) {
@@ -4972,6 +4983,7 @@ deebo.methods = function() {
                                 dataTableService.methods.currMapping[z] = z
                         }
                         deebo.methods.belowHgt = total*defNum
+                        deebo.methods.sumAboveBelowHgts = (total*defNum);
                         blw.style.height = deebo.methods.belowHgt + "px"
                         if(!reset){
                             if (typeof Worker !== 'undefined') {
