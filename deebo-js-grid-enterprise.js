@@ -1668,7 +1668,7 @@ deebo.methods = function() {
                                 cell.innerHTML = useTxt.value
                                 if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.overflow = "hidden";
-                                if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                                if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.display = "inline-block"
                             }
                             if(colStyle)
@@ -3164,7 +3164,7 @@ deebo.methods = function() {
                     cell.style.removeProperty("display")
                 } else {
                     cell.innerHTML = useTxt.value
-                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                         cell.style.display = "inline-block"
                     else
                         cell.style.removeProperty("display")
@@ -3213,7 +3213,7 @@ deebo.methods = function() {
                     cell.style.removeProperty("display")
                 } else {
                     cell.innerHTML = useTxt.value
-                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                         cell.style.display = "inline-block"
                     else
                         cell.style.removeProperty("display")
@@ -4264,6 +4264,17 @@ deebo.methods = function() {
             },
 
             figureCellText: function(prop, text, notNum, symbol) {
+                const renderer = dataTableService.methods.initColumnDef.find( function(def) { return def.column === prop })?.cellRenderer
+                if(renderer && typeof renderer === "function"){
+                    try{
+                        const renHtml = renderer(text);
+                        if(typeof renHtml === "string")
+                            return { prop: "innerHTML", value: renHtml, custom: true };
+                    } catch(e) {
+                        console.error("cellRenderer function for " + prop + " column threw the following error: " + e.stack)
+                        return { prop: "textContent", value: deebo.methods.sanitizeUi(text) }
+                    }
+                }
                 if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                     return { prop: "innerHTML", value: dataTableService.methods.buildSparkLineHtml(prop, text) }
                 if(deebo.methods.isADateObject(text))
@@ -4879,7 +4890,7 @@ deebo.methods = function() {
                             cell.innerHTML = useTxt.value
                             if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                 cell.style.overflow = "hidden";
-                            if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                            if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                 cell.style.display = "inline-block"
                         }
                         if(colStyle)
@@ -9327,7 +9338,7 @@ groupBy.methods = function() {
                                 cell.innerHTML = useTxt.value
                                 if(dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.overflow = "hidden";
-                                if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                                if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                                     cell.style.display = "inline-block"
                             }
                             if(colStyle)
@@ -9732,7 +9743,7 @@ groupBy.methods = function() {
                     cell.textContent = useTxt.value
                 } else {
                     cell.innerHTML = useTxt.value
-                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
+                    if(/ \<a/g.test(useTxt.value) || /a\> /g.test(useTxt.value) || useTxt.custom || dataTableService.methods.sparkLineColumns.indexOf(prop) > -1)
                         cell.style.display = "inline-block"
                 }
                 if(colStyle)
