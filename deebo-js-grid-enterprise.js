@@ -4268,8 +4268,12 @@ deebo.methods = function() {
                 if(renderer && typeof renderer === "function"){
                     try{
                         const renHtml = renderer(text);
-                        if(typeof renHtml === "string")
-                            return { prop: "innerHTML", value: renHtml, custom: true };
+                        if(typeof renHtml === "string"){
+                            let obj = { prop: "innerHTML", value: renHtml };
+                            if(/[><]/g.test(renHtml)) 
+                                obj.custom = true;
+                            return obj;
+                        }
                     } catch(e) {
                         console.error("cellRenderer function for " + prop + " column threw the following error: " + e.stack)
                         return { prop: "textContent", value: deebo.methods.sanitizeUi(text) }
