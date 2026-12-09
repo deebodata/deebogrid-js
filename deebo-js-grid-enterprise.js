@@ -4273,6 +4273,8 @@ deebo.methods = function() {
                             if(/[><]/g.test(renHtml)) 
                                 obj.custom = true;
                             return obj;
+                        } else {
+                            return { prop: "textContent", value: deebo.methods.sanitizeUi(text) }
                         }
                     } catch(e) {
                         console.error("cellRenderer function for " + prop + " column threw the following error: " + e.stack)
