@@ -837,7 +837,7 @@ input.edit-input{
 }
 
 .data-cell img{
-    max-width: 100%;
+    max-width: 100px !important;
     height: auto;
     margin: 0;
     vertical-align: middle;
