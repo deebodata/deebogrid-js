@@ -503,6 +503,7 @@ button:disabled,input:disabled,select:disabled{
 
 .data-table-row{
     white-space:nowrap;
+    background:white
 }
 
 .data-table-row:hover, .data-table-row .col-item-freeze:hover/*, .data-table-row:not(.data-row-selected):nth-of-type(even):hover*/{
@@ -955,6 +956,7 @@ input.edit-input{
 
 .data-table-footer{
     padding:15px;
+    background: white;
     border-bottom-left-radius:7px;
     border-bottom-right-radius:7px;
     box-shadow:0 1px 3px 1px var(--grid-color);
@@ -1140,6 +1142,7 @@ input.edit-input{
 
 .num-row{
     white-space:nowrap;
+    background: white;
     box-sizing:border-box;
     border-left: 1px solid var(--grid-color);
     border-bottom: 1px solid var(--grid-color);
