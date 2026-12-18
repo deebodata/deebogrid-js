@@ -481,7 +481,8 @@ button:disabled,input:disabled,select:disabled{
 
 #dataTableBody{
     height:500px;
-    overflow:auto
+    overflow:auto;
+    background: white
 }
 
 .btn-x-advice{
@@ -539,6 +540,7 @@ button:disabled,input:disabled,select:disabled{
 
 .btn-chart, .btn-clear-grp{
     border-radius: 3px;
+    background: white !important;
 }
 
 .btn-chart i{
@@ -956,7 +958,7 @@ input.edit-input{
 
 .data-table-footer{
     padding:15px;
-    background: white;
+    background-color: white;
     border-bottom-left-radius:7px;
     border-bottom-right-radius:7px;
     box-shadow:0 1px 3px 1px var(--grid-color);

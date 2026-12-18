@@ -312,9 +312,9 @@ deebo.methods = function() {
                 const el = document.getElementById("dataTable")
                 if(el){
                     const elWid = el.getBoundingClientRect().width;
-                    return elWid >= 1024 ? 5 : (elWid > 760 ? 3 : 2)
+                    return elWid >= 1024 ? 8 : (elWid > 760 ? 4 : 2)
                 }
-                return wid >= 1024 ? 5 : (wid > 760 ? 3 : 2)
+                return wid >= 1024 ? 8 : (wid > 760 ? 4 : 2)
             },
 
             getAllColWidth: function(colLen) {
@@ -602,7 +602,8 @@ deebo.methods = function() {
                 // let throwAways = []
                 if(data && data.some( function(d) { return d && typeof d === "object" })){
                     allCols = deebo.methods.getDataColumns(data)//gets all possible props in array
-                    dataTableService.methods.dataFilSrtTracker = dataTableService.methods.buildDataFilSrtTracker(allCols)
+                    if(!dataTableService.methods.dataFilSrtTracker)
+                        dataTableService.methods.dataFilSrtTracker = dataTableService.methods.buildDataFilSrtTracker(allCols)
                     for(i; i < len; i++){
                         try{
                             if(data[i] && typeof data[i] === "object"){
