@@ -3651,6 +3651,25 @@ deebo.methods = function() {
                 return false;
             },
 
+            setColHHovering: function(event) {
+                const col = event.target
+                if(col && col.classList && col.classList.contains("col-header")){
+                    let i = 0
+                    const type = event.type
+                    const els = document.querySelectorAll("#" + col.id + " .deebo-reveal-el");
+                    const len = els?.length
+                    for(i; i < len; i++){
+                        const el = els[i]
+                        if(el && el.classList && el.classList.contains("deebo-reveal-el")){
+                            if(type === "mouseenter")
+                                el.classList.add("deebo-reveal-el-show")
+                            if(type === "mouseleave" && !el.classList.contains("being-sorted"))
+                                el.classList.remove("deebo-reveal-el-show")
+                        }
+                    }
+                }
+            },
+
             insertColumnHeader: function(col, head, allowFreeze, okEnt) {
                 try{
                     const div = document.createElement("div")
@@ -3676,6 +3695,7 @@ deebo.methods = function() {
                     arr.className = "data-sort-arr"
                     iArr.className = "material-icons"
                     iArr.textContent = "arrow_upward"
+                    iArr.classList.add("deebo-reveal-el");
                     if(canSort){
                         name.onclick = deebo.methods.doSortOnClick
                         arr.appendChild(iArr)
@@ -3690,6 +3710,7 @@ deebo.methods = function() {
                     min.className = "btn-min-col"
                     iMin.className = "material-icons"
                     iMin.textContent = "minimize"
+                    iMin.classList.add("deebo-reveal-el");
                     min.appendChild(iMin)
                     min.onmousedown = deebo.methods.preventTabScroll
                     min.onclick = deebo.methods.minimizeColumn
@@ -3756,6 +3777,8 @@ deebo.methods = function() {
                             deebo.methods.unbindMouseRemoveEvts(inp)
                         deebo.methods.unbindMouseRemoveEvts(xfil)
                     }
+                    div.addEventListener("mouseenter", deebo.methods.setColHHovering)
+                    div.addEventListener("mouseleave", deebo.methods.setColHHovering)
                     if(okEnt && allowFreeze)
                         document.getElementById("btnXSelRows").previousElementSibling.addEventListener("click", deebo.methods.displaySelectedInsights)
                     if(!okEnt){
@@ -5062,6 +5085,7 @@ deebo.methods = function() {
                     const iArr = document.createElement("i")
                     iArr.className = "material-icons"
                     iArr.textContent = "arrow_upward"
+                    iArr.classList.add("deebo-reveal-el");
                     arrs[i].appendChild(iArr)
                 }
                 deebo.methods.clearSortInds()
@@ -8528,12 +8552,14 @@ dataTableService.methods = function() {
                     dataTableService.methods.dataFilSrtTracker[field]["sort"] = "asc"
                     try { 
                         btn.firstElementChild.textContent = "arrow_downward"
+                        btn.firstElementChild.classList.add("being-sorted")
                         dataTableService.methods.execSortOrderIndicator(btn, field.replace(/ /g, deebo.methods.uniSep), (dataTableService.methods.sortOrder.indexOf(field)+1)) 
                     } catch(e){}
                     if(!k){
                     dataTableService.methods.sortOrder.reverse() 
                     dataTableService.methods.sortOrder.pop()
                     }
+                    deebo.methods.setColHHovering({ target: btn.parentElement, type: "mouseenter" })
                 } else {
                     let currSort = dataTableService.methods.dataFilSrtTracker[field]["sort"]
                     switch(currSort){
@@ -8541,6 +8567,8 @@ dataTableService.methods = function() {
                             dataTableService.methods.dataFilSrtTracker[field]["sort"] = null
                             dataTableService.methods.execSortOrderIndicator(btn, field.replace(/ /g, deebo.methods.uniSep))//removes it
                             dataTableService.methods.sortOrder = dataTableService.methods.sortOrder.filter( function(s) { return s !== field })
+                            btn.firstElementChild.classList.remove("being-sorted")
+                            deebo.methods.setColHHovering({ target: btn.parentElement, type: "mouseleave" })
                         break;
                         case "asc":
                             dataTableService.methods.dataFilSrtTracker[field]["sort"] = "desc"

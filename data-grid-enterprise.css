@@ -783,6 +783,17 @@ button:disabled,input:disabled,select:disabled{
     background: #fdf3f3;
 }
 
+@media screen and (min-width: 760px){
+    .deebo-reveal-el{
+        opacity: 0;
+    }
+}
+
+.deebo-reveal-el-show{
+    opacity: 1 !important;
+    transition: opacity 0.2s ease;
+}
+
 .data-cell{
     width:125px;
     padding: 11px 6px 11px 17px;
