@@ -1630,7 +1630,7 @@ deebo.methods = function() {
                             const head = document.getElementById("columnHeader" + elProp)
                             const filInp = document.getElementById("filter" + elProp)
                             const filType = deebo.methods.figureFilterType(prop);
-                            const canEdit = deebo.methods.editable && !deebo.methods.shouldValidateEdit(prop, filInp);
+                            const canEdit = deebo.methods.canCellBeEdited(prop) && !deebo.methods.shouldValidateEdit(prop, filInp);
                             const notNum = (filInp && (filInp.getAttribute("type") != "number" || /(year|yr|fy)/g.test(prop.toLocaleLowerCase()))) ? true : false;
                             const colStyle = dataTableService.methods.getColumnStyle(prop)
                             if(filType === "number" && text != 0 && dataTableService.methods.coloredNumbersColumns.indexOf(prop) > -1)
@@ -1684,7 +1684,7 @@ deebo.methods = function() {
                                 cell.addEventListener("mousemove", tblDragEvents.methods.handleCellSizeAdjust)
                                 cell.addEventListener("mousedown", tblDragEvents.methods.handleCellSizeAdjust)
                             }
-                            if(deebo.methods.editable && useTxt.prop === "textContent"){
+                            if(deebo.methods.canCellBeEdited(prop) && useTxt.prop === "textContent"){
                                 cell.addEventListener("focus", deebo.methods.setCellToEdit);
                                 if(canEdit)
                                     cell.addEventListener("blur", deebo.methods.emitEdit);
@@ -3119,7 +3119,7 @@ deebo.methods = function() {
                 const head = document.getElementById("columnHeader" + elProp)
                 const filInp = document.getElementById("filter" + elProp)
                 const filType = deebo.methods.figureFilterType(prop);
-                const canEdit = deebo.methods.editable && !dataTableService.methods.currGroup && !deebo.methods.shouldValidateEdit(prop, filInp);
+                const canEdit = deebo.methods.canCellBeEdited(prop) && !dataTableService.methods.currGroup && !deebo.methods.shouldValidateEdit(prop, filInp);
                 const notNum = ((filType != "number" || /(year|yr|fy)/g.test(prop.toLocaleLowerCase()))) ? true : false;
                 const colStyle = dataTableService.methods.getColumnStyle(prop)
                 if(head){
@@ -3182,7 +3182,7 @@ deebo.methods = function() {
                     cell.addEventListener("mousemove", tblDragEvents.methods.handleCellSizeAdjust)
                     cell.addEventListener("mousedown", tblDragEvents.methods.handleCellSizeAdjust)
                 }
-                if(deebo.methods.editable && useTxt.prop === "textContent"){
+                if(deebo.methods.canCellBeEdited(prop) && useTxt.prop === "textContent"){
                     cell.addEventListener("focus", deebo.methods.setCellToEdit);
                     if(canEdit)
                         cell.addEventListener("blur", deebo.methods.emitEdit);
@@ -3890,6 +3890,13 @@ deebo.methods = function() {
 
             handleTblHtTO: null,
             tblHgtDiff: 0,
+
+            canCellBeEdited: function(col) {
+                const colDef = dataTableService.methods.initColumnDef.find( function(c) { return c.column === col })
+                if(colDef && (colDef.editable === false || colDef.editable === true))
+                    return colDef.editable;
+                return deebo.methods.editable;
+            },
 
             handleRowsOnHeightIncrease: function() {
                 let els = document.getElementsByClassName("data-table-row")
@@ -4879,7 +4886,7 @@ deebo.methods = function() {
                         const head = document.getElementById("columnHeader" + elProp)
                         const filType = deebo.methods.figureFilterType(prop);
                         const filInp = document.getElementById("filter" + elProp)
-                        const canEdit = deebo.methods.editable && !deebo.methods.shouldValidateEdit(prop, filInp);
+                        const canEdit = deebo.methods.canCellBeEdited(prop) && !deebo.methods.shouldValidateEdit(prop, filInp);
                         const notNum = ((filType != "number" || /(year|yr|fy)/g.test(prop.toLocaleLowerCase()))) ? true : false;
                         const colStyle = dataTableService.methods.getColumnStyle(prop)
                         if(head && head.classList.contains("col-item-freeze"))
@@ -4935,7 +4942,7 @@ deebo.methods = function() {
                             cell.addEventListener("mousemove", tblDragEvents.methods.handleCellSizeAdjust)
                             cell.addEventListener("mousedown", tblDragEvents.methods.handleCellSizeAdjust)
                         }
-                        if(deebo.methods.editable && useTxt.prop === "textContent"){
+                        if(deebo.methods.canCellBeEdited(prop) && useTxt.prop === "textContent"){
                             cell.addEventListener("focus", deebo.methods.setCellToEdit);
                             if(canEdit)
                                 cell.addEventListener("blur", deebo.methods.emitEdit);
