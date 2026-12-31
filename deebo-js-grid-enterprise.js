@@ -4797,6 +4797,19 @@ deebo.methods = function() {
                 deebo.methods.sumAboveBelowHgts = 0
             },
 
+            getAvgColWidth: function() {
+                let i = 0
+                let sum = 0
+                const els = document.getElementsByClassName("col-header")
+                const len = els.length
+                for(i; i < len; i++){
+                    const el = els[i]
+                    if(el)
+                        sum += (el.getBoundingClientRect().width)
+                }
+                return Math.ceil(sum/len);
+            },
+
             renderCurrData: function(reset, field, top, left) {
                 const tbody = document.getElementById("dataTableBody")
                 const tbodyX = tbody.scrollLeft
@@ -4984,6 +4997,11 @@ deebo.methods = function() {
                             offst = Math.ceil(room/bds.width)
                     }
                     horizLim = Math.max(horizLim, (deebo.methods.columnNames.indexOf(field) + offst))
+                }
+                if(deebo.methods.tableXOnPageChange){
+                    const htest = Math.ceil(deebo.methods.tableXOnPageChange/deebo.methods.getAvgColWidth())
+                    if(htest > horizLim)
+                        horizLim = htest;
                 }
                 for(n; n < limit; n++){
                     const item = dataTableService.methods.currFilData[n]
