@@ -79,7 +79,7 @@ deebo.methods = function() {
                 {name: "Adam", salary: 164000, title: "CFO" }, {name: "Krishna", salary: 105000, title: "Architect" }],
             /*real paginator props*/
             paginate: false,
-            handlingPageChange: false,
+            tableXOnPageChange: 0,
             pageLoadMessage: "Loading...",
             lastPage: 1,
             tabDownTO: null,
@@ -1104,7 +1104,7 @@ deebo.methods = function() {
                     if(err && dtr)
                         rowCont.removeChild(dtr)
                     const lrow = document.createElement("div")
-                    deebo.methods.styleEmptyFilDataRow(lrow, tbody, null, (err || deebo.methods.loadingMsg))
+                    deebo.methods.styleEmptyFilDataRow(lrow, tbody, null, (err || deebo.methods.pageLoadMessage || deebo.methods.loadingMsg))
                     rowCont.appendChild(lrow)
                 }
             },
@@ -1495,7 +1495,8 @@ deebo.methods = function() {
                         frag.appendChild(deebo.methods.createSelFil())
                         frag.appendChild(deebo.methods.createValEditInit())
                         frag.appendChild(deebo.methods.createFCellDrag())
-                        frag.appendChild(deebo.methods.createRowNumCont())
+                        if(deebo.methods.rowNumbers)
+                            frag.appendChild(deebo.methods.createRowNumCont())
                         frag.appendChild(deebo.methods.createDataTable())
                         if(deebo.methods.paginate){
                             frag.appendChild(deebo.methods.createPaginator())
@@ -4773,6 +4774,7 @@ deebo.methods = function() {
                 dataTableService.methods.currFilData = []
                 dataTableService.methods.mainDataLen = 0
                 const tbody = document.getElementById("dataTableBody")
+                deebo.methods.tableXOnPageChange = tbody?.scrollLeft;
                 tbody.innerHTML = ""
                 try{document.getElementById("dataTableChecks").innerHTML = ""}catch(e){}
                 deebo.methods.resetTblBody(tbody)
@@ -4795,11 +4797,11 @@ deebo.methods = function() {
                 deebo.methods.sumAboveBelowHgts = 0
             },
 
-            renderCurrData: function(reset, field, top) {
+            renderCurrData: function(reset, field, top, left) {
                 const tbody = document.getElementById("dataTableBody")
                 const tbodyX = tbody.scrollLeft
                 tbody.innerHTML = ""
-                deebo.methods.resetTblBody(tbody)
+                deebo.methods.resetTblBody(tbody, tbodyX)
                 if(!deebo.methods.currGroupValues.length)//only if not grouped
                     deebo.methods.horizRest = 0
                 tbody.scrollTop = 0
@@ -4807,8 +4809,11 @@ deebo.methods = function() {
                 let didXScrl = false;
                 deebo.methods.doRowsMod = 10;
                 const thead = document.getElementById("dataTableHeaders")
-                if(reset && thead && !deebo.methods.currGroupValues.length)
-                    thead.style.marginLeft = "0px"
+                if(reset && !field && thead && tbody && !deebo.methods.currGroupValues.length){
+                    thead.style.marginLeft = "0px";
+                    tbody.scrollLeft = 0
+                    deebo.methods.horizRest = 0
+                }
                 deebo.methods.clearValidatedEdit(null, true)
                 document.getElementById("dataTableChecks").innerHTML = ""
                 if(deebo.methods.rowNumbers)
@@ -5049,18 +5054,26 @@ deebo.methods = function() {
                             }
                         }
                     }
-                    setTimeout( function() { 
-                        deebo.methods.setRowSelChecksPlacement()
-                        deebo.methods.setHoldingCheckCls()
-                        if(top && tbody)
-                            tbody.scrollTop = top
-                        setTimeout(dataTableService.methods.completeSparkLines)
-                    })
+                    setTimeout(dataTableService.methods.completeSparkLines)
                     if(!dataTableService.methods.initColumnDef.some( function(d) {return d.width})){
                         setTimeout( function() {
                             deebo.methods.setIdealColWidth(deebo.methods.columnNames, horizLim)
-                        }, 250)
+                        })
                     }
+                    setTimeout( function() { 
+                        deebo.methods.setRowSelChecksPlacement()
+                        deebo.methods.setHoldingCheckCls()
+                        if(tbody){
+                            if(top)
+                                tbody.scrollTop = top
+                            if(left)
+                                tbody.scrollLeft = left
+                            if(deebo.methods.paginate && deebo.methods.tableXOnPageChange){
+                                tbody.scrollLeft = deebo.methods.tableXOnPageChange
+                                deebo.methods.tableXOnPageChange = 0
+                            }
+                        }
+                    }, 50)
                 }
             },
 
@@ -8117,6 +8130,8 @@ deebo.methods = function() {
                 const tlV = document.getElementById("topLevelDataFilter")?.value;
                 if(dataTableService.methods.serverSideTotal > 0)
                     return deebo.methods.handlePageChange({skip: (dataTableService.methods.currPage-1), take: dataTableService.methods.rowsPerPage, topLevelFilter: tlV, columnConfig: dataTableService.methods.getFilTrkerData(), sortOrder: [...dataTableService.methods.sortOrder]})
+                const tbody = document.getElementById("dataTableBody")
+                deebo.methods.tableXOnPageChange = tbody?.scrollLeft;
                 deebo.methods.renderCurrData(false)
             },
 
